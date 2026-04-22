@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ramya S Siddela — Snowflake & Databricks Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ───────────────────────────────────────────────
+       RESET & BASE
+    ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-primary:    #060b18;
+      --bg-secondary:  #0a1020;
+      --bg-card:       #0e1628;
+      --bg-card-hover: #121d35;
+      --accent-cyan:   #00d4ff;
+      --accent-blue:   #3b82f6;
+      --accent-purple: #818cf8;
+      --accent-green:  #10b981;
+      --accent-orange: #f59e0b;
+      --border:        rgba(0, 212, 255, 0.12);
+      --border-hover:  rgba(0, 212, 255, 0.35);
+      --text-primary:  #e2e8f0;
+      --text-secondary:#94a3b8;
+      --text-muted:    #475569;
+      --glow-cyan:     0 0 40px rgba(0, 212, 255, 0.15);
+      --glow-blue:     0 0 40px rgba(59, 130, 246, 0.15);
+      --radius:        14px;
+      --transition:    0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    img { max-width: 100%; }
+    ::selection { background: rgba(0, 212, 255, 0.25); color: #fff; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.3); border-radius: 3px; }
+
+    /* ───────────────────────────────────────────────
+       CANVAS BACKGROUND
+    ─────────────────────────────────────────────── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ───────────────────────────────────────────────
+       NAV
+    ─────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 2rem;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(6, 11, 24, 0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    nav.scrolled {
+      background: rgba(6, 11, 24, 0.95);
+      border-bottom-color: rgba(0, 212, 255, 0.2);
+    }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      letter-spacing: 0.03em;
+    }
+    .nav-logo span { color: var(--text-secondary); }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent-cyan);
+      transition: width var(--transition);
+    }
+    .nav-links a:hover { color: var(--accent-cyan); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      padding: 0.45rem 1.1rem;
+      border: 1px solid var(--accent-cyan);
+      border-radius: 6px;
+      font-size: 0.82rem !important;
+      color: var(--accent-cyan) !important;
+      transition: background var(--transition) !important;
+    }
+    .nav-cta:hover { background: rgba(0, 212, 255, 0.1) !important; }
+    .nav-cta::after { display: none !important; }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    /* ───────────────────────────────────────────────
+       SECTIONS BASE
+    ─────────────────────────────────────────────── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .section-title .highlight {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      border-radius: 2px;
+      margin: 1.25rem auto 0;
+    }
+
+    /* ───────────────────────────────────────────────
+       HERO
+    ─────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7rem 2rem 5rem;
+      position: relative;
+    }
+    .hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 100px;
+      background: rgba(0, 212, 255, 0.06);
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-cyan);
+      letter-spacing: 0.05em;
+      margin-bottom: 2rem;
+      animation: fadeInDown 0.8s ease both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+    .hero-name {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #fff;
+      margin-bottom: 1rem;
+      animation: fadeInUp 0.9s 0.1s ease both;
+    }
+    .hero-name .name-accent {
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 50%, var(--accent-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-title {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+      animation: fadeInUp 0.9s 0.2s ease both;
+      letter-spacing: 0.01em;
+    }
+    .hero-typewriter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+      color: var(--accent-cyan);
+      min-height: 1.6em;
+      animation: fadeInUp 0.9s 0.3s ease both;
+      margin-bottom: 1.5rem;
+    }
+    .hero-typewriter .cursor {
+      display: inline-block;
+      width: 2px; height: 1.1em;
+      background: var(--accent-cyan);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hero-tagline {
+      font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8;
+      animation: fadeInUp 0.9s 0.4s ease both;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+      animation: fadeInUp 0.9s 0.5s ease both;
+    }
+    .hero-stat {
+      text-align: center;
+    }
+    .hero-stat .stat-num {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      display: block;
+    }
+    .hero-stat .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.9s 0.6s ease both;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #000;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+      transition: var(--transition);
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(0, 212, 255, 0.5);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border: 1px solid var(--border-hover);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+      transition: var(--transition);
+      background: rgba(255,255,255,0.03);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(0, 212, 255, 0.06);
+      transform: translateY(-2px);
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: fadeIn 1.5s 1s ease both;
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(180deg, var(--accent-cyan), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+    @keyframes scrollPulse {
+      0% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.4; transform: scaleY(0.7); }
+      100% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* ───────────────────────────────────────────────
+       ABOUT
+    ─────────────────────────────────────────────── */
+    #about {
+      padding: 7rem 0;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-avatar-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto;
+    }
+    .about-avatar-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: spin 12s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .about-avatar-inner {
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-card-hover));
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-avatar-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(0,212,255,0.1), transparent 60%);
+    }
+    .about-initials {
+      font-size: 4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+    }
+    .about-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      justify-content: center;
+    }
+    .chip {
+      padding: 0.3rem 0.8rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+    .chip.cyan { border-color: rgba(0,212,255,0.3); color: var(--accent-cyan); background: rgba(0,212,255,0.06); }
+    .chip.purple { border-color: rgba(129,140,248,0.3); color: var(--accent-purple); background: rgba(129,140,248,0.06); }
+    .chip.green { border-color: rgba(16,185,129,0.3); color: var(--accent-green); background: rgba(16,185,129,0.06); }
+    .about-content {}
+    .about-intro {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.85;
+      margin-bottom: 1.5rem;
+    }
+    .about-intro strong { color: var(--text-primary); }
+    .about-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .metric-card {
+      padding: 1.2rem 1.4rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: var(--transition);
+    }
+    .metric-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .metric-card .metric-val {
+      font-size: 1.6rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .metric-card .metric-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* ───────────────────────────────────────────────
+       SKILLS
+    ─────────────────────────────────────────────── */
+    #skills {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, transparent, rgba(0,212,255,0.02) 50%, transparent);
+    }
+    .skills-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-category-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .skill-category-card:hover::before { transform: scaleX(1); }
+    .skill-category-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--glow-cyan);
+    }
+    .skill-cat-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .skill-cat-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .skill-cat-icon.cyan { background: rgba(0,212,255,0.12); }
+    .skill-cat-icon.blue { background: rgba(59,130,246,0.12); }
+    .skill-cat-icon.purple { background: rgba(129,140,248,0.12); }
+    .skill-cat-icon.green { background: rgba(16,185,129,0.12); }
+    .skill-cat-icon.orange { background: rgba(245,158,11,0.12); }
+    .skill-cat-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .skill-tag {
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      transition: var(--transition);
+      cursor: default;
+    }
+    .skill-tag:hover {
+      background: rgba(0,212,255,0.08);
+      border-color: rgba(0,212,255,0.3);
+      color: var(--accent-cyan);
+    }
+
+    /* ───────────────────────────────────────────────
+       EXPERIENCE
+    ─────────────────────────────────────────────── */
+    #experience {
+      padding: 7rem 0;
+    }
+    .timeline {
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--accent-cyan), rgba(129,140,248,0.4), transparent);
+    }
+    .timeline-item {
+      padding-left: 64px;
+      margin-bottom: 3.5rem;
+      position: relative;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .timeline-dot {
+      position: absolute;
+      left: 8px;
+      top: 6px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+      border: 2px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(0,212,255,0.3);
+    }
+    .timeline-dot.purple { border-color: var(--accent-purple); box-shadow: 0 0 16px rgba(129,140,248,0.3); }
+    .timeline-dot.blue { border-color: var(--accent-blue); box-shadow: 0 0 16px rgba(59,130,246,0.3); }
+    .timeline-dot-inner {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+    }
+    .timeline-dot.purple .timeline-dot-inner { background: var(--accent-purple); }
+    .timeline-dot.blue .timeline-dot-inner { background: var(--accent-blue); }
+    .exp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      transition: var(--transition);
+    }
+    .exp-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      box-shadow: var(--glow-cyan);
+    }
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .exp-role {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .exp-period {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent-cyan);
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .exp-company {
+      font-size: 0.88rem;
+      color: var(--accent-purple);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .exp-company span { color: var(--text-muted); font-weight: 400; }
+    .exp-achievements {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .exp-achievement {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .exp-achievement::before {
+      content: '▸';
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+      margin-top: 0.05em;
+      font-size: 0.8rem;
+    }
+    .exp-achievement strong { color: var(--accent-green); font-weight: 600; }
+    .exp-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1.25rem;
+    }
+    .exp-tag {
+      padding: 0.22rem 0.6rem;
+      border-radius: 5px;
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.2);
+      font-size: 0.7rem;
+      color: var(--accent-blue);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ───────────────────────────────────────────────
+       PROJECTS
+    ─────────────────────────────────────────────── */
+    #projects {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, transparent, rgba(129,140,248,0.02) 50%, transparent);
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.35s, background 0.35s, box-shadow 0.35s;
+    }
+    .project-card.visible { opacity: 1; transform: translateY(0); }
+    .project-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      box-shadow: var(--glow-blue);
+      transform: translateY(-4px);
+    }
+    .project-glow {
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    .project-glow.cyan { background: var(--accent-cyan); }
+    .project-glow.purple { background: var(--accent-purple); }
+    .project-glow.green { background: var(--accent-green); }
+    .project-glow.orange { background: var(--accent-orange); }
+    .project-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .project-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+    .project-icon.cyan { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); }
+    .project-icon.purple { background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); }
+    .project-icon.green { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); }
+    .project-icon.orange { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+    .project-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+    }
+    .project-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+    .project-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      flex: 1;
+      margin-bottom: 1.25rem;
+    }
+    .project-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+    .project-highlight {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .project-highlight::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+    .project-highlight strong { color: var(--accent-green); }
+    .project-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .stack-tag {
+      padding: 0.22rem 0.55rem;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .stack-tag.cyan { background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--accent-cyan); }
+    .stack-tag.purple { background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.2); color: var(--accent-purple); }
+    .stack-tag.green { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: var(--accent-green); }
+    .stack-tag.orange { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: var(--accent-orange); }
+
+    /* ───────────────────────────────────────────────
+       CERTIFICATIONS
+    ─────────────────────────────────────────────── */
+    #certifications {
+      padding: 7rem 0;
+    }
+    .certs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .cert-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.4rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: var(--transition);
+    }
+    .cert-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--glow-cyan);
+    }
+    .cert-badge {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .cert-badge.cyan { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); }
+    .cert-badge.orange { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+    .cert-badge.blue { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); }
+    .cert-badge.purple { background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); }
+    .cert-info {}
+    .cert-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+    .cert-issuer {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* ───────────────────────────────────────────────
+       EDUCATION
+    ─────────────────────────────────────────────── */
+    #education {
+      padding: 7rem 0;
+      background: linear-gradient(180deg, transparent, rgba(0,212,255,0.02) 50%, transparent);
+    }
+    .edu-card {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 3rem;
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .edu-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-blue));
+    }
+    .edu-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--glow-cyan);
+    }
+    .edu-icon {
+      width: 60px; height: 60px;
+      border-radius: 14px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+    .edu-degree {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+    .edu-school {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 0.25rem;
+    }
+    .edu-location {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ───────────────────────────────────────────────
+       CONTACT
+    ─────────────────────────────────────────────── */
+    #contact {
+      padding: 7rem 0 5rem;
+    }
+    .contact-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .contact-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 3rem;
+    }
+    .contact-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+    .contact-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1.5rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: var(--transition);
+      color: var(--text-secondary);
+    }
+    .contact-link:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      color: var(--accent-cyan);
+      transform: translateY(-3px);
+      box-shadow: var(--glow-cyan);
+    }
+    .contact-link-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .contact-link-label {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .contact-link-value {
+      font-size: 0.85rem;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .contact-cta {
+      padding: 1rem 2.5rem;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #000;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      letter-spacing: 0.03em;
+      display: inline-block;
+      transition: var(--transition);
+      box-shadow: 0 0 30px rgba(0,212,255,0.3);
+    }
+    .contact-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(0,212,255,0.5);
+    }
+
+    /* ───────────────────────────────────────────────
+       FOOTER
+    ─────────────────────────────────────────────── */
+    footer {
+      padding: 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+    footer span { color: var(--accent-cyan); }
+
+    /* ───────────────────────────────────────────────
+       ANIMATIONS
+    ─────────────────────────────────────────────── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .delay-1 { transition-delay: 0.1s !important; }
+    .delay-2 { transition-delay: 0.2s !important; }
+    .delay-3 { transition-delay: 0.3s !important; }
+    .delay-4 { transition-delay: 0.4s !important; }
+    .delay-5 { transition-delay: 0.5s !important; }
+
+    /* ───────────────────────────────────────────────
+       MOBILE NAV OVERLAY
+    ─────────────────────────────────────────────── */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 68px; left: 0; right: 0;
+      background: rgba(6,11,24,0.98);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      z-index: 99;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: color var(--transition);
+    }
+    .mobile-nav a:last-child { border-bottom: none; }
+    .mobile-nav a:hover { color: var(--accent-cyan); }
+
+    /* ───────────────────────────────────────────────
+       RESPONSIVE
+    ─────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { display: none; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-stats { gap: 1.5rem; }
+      .edu-card { flex-direction: column; gap: 1.25rem; padding: 1.75rem; }
+      .timeline::before { left: 16px; }
+      .timeline-item { padding-left: 52px; }
+      .timeline-dot { left: 4px; }
+      .exp-header { flex-direction: column; gap: 0.5rem; }
+      .skills-categories { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .about-metrics { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .container { padding: 0 1.25rem; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .about-metrics { grid-template-columns: 1fr; }
+      .certs-grid { grid-template-columns: 1fr; }
+      .contact-links { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Animated Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ─── NAVIGATION ─── -->
+<nav id="navbar">
+  <div class="nav-logo">RSS<span>.dev</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#certifications">Certs</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#about" onclick="closeMobileNav()">About</a>
+  <a href="#skills" onclick="closeMobileNav()">Skills</a>
+  <a href="#experience" onclick="closeMobileNav()">Experience</a>
+  <a href="#projects" onclick="closeMobileNav()">Projects</a>
+  <a href="#certifications" onclick="closeMobileNav()">Certifications</a>
+  <a href="#education" onclick="closeMobileNav()">Education</a>
+  <a href="#contact" onclick="closeMobileNav()">Contact</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Available for new opportunities · Dallas, TX
+    </div>
+
+    <h1 class="hero-name">
+      <span class="name-accent">Ramya S Siddela</span>
+    </h1>
+
+    <p class="hero-title">Snowflake & Databricks Data Engineer</p>
+
+    <div class="hero-typewriter">
+      <span id="typewriter-text"></span><span class="cursor"></span>
+    </div>
+
+    <p class="hero-tagline">
+      Building <strong style="color:#e2e8f0">high-scale lakehouse platforms</strong> processing <strong style="color:#00d4ff">200M+ records/day</strong> with Snowflake, Databricks & Azure — turning raw data into enterprise-grade analytics.
+    </p>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="stat-num" data-count="5">0</span>+
+        <span class="stat-label">Years Experience</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num" data-count="200">0</span>M+
+        <span class="stat-label">Records / Day</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num" data-count="70">0</span>%
+        <span class="stat-label">Query Perf Gain</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num" data-count="18">0</span>%
+        <span class="stat-label">Cost Reduction</span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012.07 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.21 7.76a16 16 0 006.03 6.03l1.12-1.11a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+        Get in Touch
+      </a>
+      <a href="https://github.com/ramyasiddela" target="_blank" class="btn-secondary">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02.005 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        View GitHub
+      </a>
+      <a href="https://www.linkedin.com/in/ramya-s-siddela-38b93a38b" target="_blank" class="btn-secondary">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section id="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// about_me</span>
+      <h2 class="section-title">The Engineer Behind <span class="highlight">the Data</span></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-visual reveal-left">
+        <div class="about-avatar-wrap">
+          <div class="about-avatar-ring"></div>
+          <div class="about-avatar-inner">
+            <div class="about-initials">RS</div>
+          </div>
+        </div>
+        <div class="about-chips">
+          <span class="chip cyan">SnowPro Certified</span>
+          <span class="chip purple">Databricks Certified</span>
+          <span class="chip green">AWS CCP</span>
+          <span class="chip cyan">Gen AI · Snowflake</span>
+        </div>
+      </div>
+
+      <div class="about-content reveal-right">
+        <p class="about-intro">
+          I'm a <strong>Data Engineer with 5+ years of experience</strong> designing and operating cloud-scale data platforms across healthcare, retail, and banking domains. I specialize in building <strong>end-to-end ELT pipelines, CDC architectures, and Lakehouse data models</strong> that power real business decisions.
+        </p>
+        <p class="about-intro">
+          At <strong>Vennison Technologies</strong>, I architected the Azure–Databricks–Snowflake lakehouse stack handling <strong>200M+ records per day</strong>, implemented medallion architecture, and drove <strong>12–18% cost reduction</strong> through intelligent warehouse optimization. I'm obsessed with performance — every query matters, every byte counts.
+        </p>
+        <p class="about-intro">
+          Beyond pipelines, I explore AI-augmented analytics using <strong>Snowflake Cortex, MLflow, and Streamlit</strong>, turning raw data lakes into intelligent, self-serving platforms for business users.
+        </p>
+
+        <div class="about-metrics">
+          <div class="metric-card">
+            <span class="metric-val">200M+</span>
+            <div class="metric-desc">Records/day pipeline capacity</div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val">30–70%</span>
+            <div class="metric-desc">Query performance improvement</div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val">12–18%</span>
+            <div class="metric-desc">Snowflake compute cost savings</div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val">~60%</span>
+            <div class="metric-desc">Full refresh reduction via CDC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SKILLS ─── -->
+<section id="skills">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// tech_stack</span>
+      <h2 class="section-title">Skills & <span class="highlight">Technologies</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="skills-categories">
+
+      <div class="skill-category-card reveal delay-1">
+        <div class="skill-cat-header">
+          <div class="skill-cat-icon cyan">❄️</div>
+          <div class="skill-cat-title">Snowflake</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Snowpipe</span>
+          <span class="skill-tag">Streams & Tasks</span>
+          <span class="skill-tag">Micro-Partition Pruning</span>
+          <span class="skill-tag">Clustering Keys</span>
+          <span class="skill-tag">RBAC</span>
+          <span class="skill-tag">Secure Views</span>
+          <span class="skill-tag">Masking Policies</span>
+          <span class="skill-tag">Time Travel</span>
+          <span class="skill-tag">Zero-Copy Cloning</span>
+          <span class="skill-tag">Resource Monitors</span>
+          <span class="skill-tag">Data Sharing</span>
+          <span class="skill-tag">Snowpark</span>
+          <span class="skill-tag">Cortex AI</span>
+          <span class="skill-tag">Warehouse Tuning</span>
+        </div>
+      </div>
+
+      <div class="skill-category-card reveal delay-2">
+        <div class="skill-cat-header">
+          <div class="skill-cat-icon orange">🔥</div>
+          <div class="skill-cat-title">Databricks & Spark</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">PySpark</span>
+          <span class="skill-tag">Delta Lake</span>
+          <span class="skill-tag">Medallion Architecture</span>
+          <span class="skill-tag">Bronze / Silver / Gold</span>
+          <span class="skill-tag">OPTIMIZE</span>
+          <span class="skill-tag">ZORDER</span>
+          <span class="skill-tag">Databricks Workflows</span>
+          <span class="skill-tag">MLflow</span>
+          <span class="skill-tag">Serverless Compute</span>
+          <span class="skill-tag">Databricks Jobs</span>
+        </div>
+      </div>
+
+      <div class="skill-category-card reveal delay-3">
+        <div class="skill-cat-header">
+          <div class="skill-cat-icon blue">☁️</div>
+          <div class="skill-cat-title">Cloud Platforms</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Microsoft Azure</span>
+          <span class="skill-tag">ADLS Gen2</span>
+          <span class="skill-tag">Azure Data Factory</span>
+          <span class="skill-tag">Key Vault</span>
+          <span class="skill-tag">AWS S3</span>
+          <span class="skill-tag">External Stages</span>
+          <span class="skill-tag">Storage Integrations</span>
+          <span class="skill-tag">AWS Elastic Beanstalk</span>
+        </div>
+      </div>
+
+      <div class="skill-category-card reveal delay-1">
+        <div class="skill-cat-header">
+          <div class="skill-cat-icon green">💻</div>
+          <div class="skill-cat-title">Programming & Querying</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">SQL (Advanced)</span>
+          <span class="skill-tag">Snowflake SQL</span>
+          <span class="skill-tag">T-SQL</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Pandas</span>
+          <span class="skill-tag">NumPy</span>
+          <span class="skill-tag">PySpark</span>
+          <span class="skill-tag">Snowpark Python</span>
+          <span class="skill-tag">REST API</span>
+          <span class="skill-tag">JSON / Parquet / Delta</span>
+        </div>
+      </div>
+
+      <div class="skill-category-card reveal delay-2">
+        <div class="skill-cat-header">
+          <div class="skill-cat-icon purple">⚙️</div>
+          <div class="skill-cat-title">Orchestration & DevOps</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Azure Data Factory</span>
+          <span class="skill-tag">dbt Core</span>
+          <span class="skill-tag">CI/CD Pipelines</span>
+          <span class="skill-tag">Azure DevOps</span>
+          <span class="skill-tag">Git</span>
+          <span class="skill-tag">Pipeline Monitoring</span>
+          <span class="skill-tag">Failure Recovery</span>
+          <span class="skill-tag">DAG Dependencies</span>
+          <span class="skill-tag">Incremental Models</span>
+        </div>
+      </div>
+
+      <div class="skill-category-card reveal delay-3">
+        <div class="skill-cat-header">
+          <div class="skill-cat-icon cyan">🤖</div>
+          <div class="skill-cat-title">AI & Analytics</div>
+        </div>
+        <div class="skill-tags">
+          <span class="skill-tag">Snowflake Cortex AI</span>
+          <span class="skill-tag">Streamlit</span>
+          <span class="skill-tag">MLflow</span>
+          <span class="skill-tag">Feature Engineering</span>
+          <span class="skill-tag">Random Forest</span>
+          <span class="skill-tag">LLM Integration</span>
+          <span class="skill-tag">Power BI</span>
+          <span class="skill-tag">Tableau</span>
+          <span class="skill-tag">Sentiment Analysis</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── EXPERIENCE ─── -->
+<section id="experience">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// work_experience</span>
+      <h2 class="section-title">Professional <span class="highlight">Journey</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="timeline">
+
+      <!-- Job 1 -->
+      <div class="timeline-item">
+        <div class="timeline-dot">
+          <div class="timeline-dot-inner"></div>
+        </div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Data Engineer</div>
+            <div class="exp-period">Aug 2023 — Present</div>
+          </div>
+          <div class="exp-company">Vennison Technologies INC <span>· Mckinney, TX</span></div>
+          <div class="exp-achievements">
+            <div class="exp-achievement">Designed Azure–Databricks–Snowflake Lakehouse architecture delivering analytics datasets for sales, inventory, and vendor performance reporting.</div>
+            <div class="exp-achievement">Built ingestion pipelines processing <strong>200M+ records/day</strong> from multiple source systems using ADF, Databricks, and Snowpipe — reducing data latency from hours to minutes.</div>
+            <div class="exp-achievement">Implemented Bronze–Silver–Gold medallion architecture with Delta Lake and PySpark, optimizing tables using OPTIMIZE and ZORDER for faster downstream queries.</div>
+            <div class="exp-achievement">Developed CDC pipelines with Snowflake Streams & Tasks, <strong>reducing full refresh workloads by ~60%</strong>.</div>
+            <div class="exp-achievement">Optimized Snowflake performance with clustering, micro-partition pruning, and warehouse tuning — <strong>improving query speed by 30–35%</strong>.</div>
+            <div class="exp-achievement">Reduced Snowflake compute costs by <strong>12–18%</strong> through auto-suspend, resource monitors, and workload tuning.</div>
+            <div class="exp-achievement">Developed dbt Core models for staging, intermediate, and mart layers with incremental models and automated data tests.</div>
+            <div class="exp-achievement">Designed multi-account Snowflake architecture (DEV/QA/PROD) with RBAC, role hierarchy, and data sharing.</div>
+            <div class="exp-achievement">Implemented CI/CD pipelines using Azure DevOps and Git to automate schema deployment, dbt execution, and Databricks job promotion.</div>
+          </div>
+          <div class="exp-tags">
+            <span class="exp-tag">Snowflake</span>
+            <span class="exp-tag">Databricks</span>
+            <span class="exp-tag">Delta Lake</span>
+            <span class="exp-tag">Azure ADF</span>
+            <span class="exp-tag">PySpark</span>
+            <span class="exp-tag">dbt Core</span>
+            <span class="exp-tag">ADLS Gen2</span>
+            <span class="exp-tag">CI/CD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job 2 -->
+      <div class="timeline-item">
+        <div class="timeline-dot purple">
+          <div class="timeline-dot-inner"></div>
+        </div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Snowflake Data Engineer</div>
+            <div class="exp-period">Feb 2023 — Jul 2023</div>
+          </div>
+          <div class="exp-company">Skygen USA <span>· Milwaukee, Wisconsin</span></div>
+          <div class="exp-achievements">
+            <div class="exp-achievement">Built Snowflake ELT pipelines for healthcare claims, provider, and eligibility datasets using Azure ingestion workflows, processing <strong>40K+ records/day</strong>.</div>
+            <div class="exp-achievement">Implemented Snowpipe auto-ingest pipelines, reducing refresh latency from hours to minutes.</div>
+            <div class="exp-achievement">Designed CDC pipelines using Streams & Tasks for incremental processing.</div>
+            <div class="exp-achievement">Rewrote VARIANT/JSON queries, <strong>reducing execution time from ~45s to ~12s</strong> (73% improvement).</div>
+            <div class="exp-achievement">Built Databricks PySpark pipelines to preprocess healthcare datasets before Snowflake ingestion.</div>
+            <div class="exp-achievement">Implemented RBAC, masking policies, and secure views to protect PHI data and support <strong>HIPAA compliance</strong>.</div>
+            <div class="exp-achievement">Used Time Travel and Zero-Copy Cloning for QA, debugging, and audit investigations.</div>
+          </div>
+          <div class="exp-tags">
+            <span class="exp-tag">Snowflake</span>
+            <span class="exp-tag">Snowpipe</span>
+            <span class="exp-tag">Healthcare</span>
+            <span class="exp-tag">HIPAA</span>
+            <span class="exp-tag">PySpark</span>
+            <span class="exp-tag">Azure</span>
+            <span class="exp-tag">CDC</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job 3 -->
+      <div class="timeline-item">
+        <div class="timeline-dot blue">
+          <div class="timeline-dot-inner"></div>
+        </div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Junior Snowflake Engineer</div>
+            <div class="exp-period">Mar 2020 — Dec 2022</div>
+          </div>
+          <div class="exp-company">Commerce Bank <span>· Remote, India</span></div>
+          <div class="exp-achievements">
+            <div class="exp-achievement">Supported enterprise data warehouse migration from SQL Server to Snowflake, configuring stages, file formats, and automated COPY INTO ingestion pipelines.</div>
+            <div class="exp-achievement">Migrated customer, account, and transaction datasets, <strong>improving analytics data availability by ~30%</strong>.</div>
+            <div class="exp-achievement">Built external stage integrations with AWS S3 for automated daily data ingestion using Snowpipe.</div>
+            <div class="exp-achievement">Analyzed micro-partition usage and applied clustering strategies to improve query performance on large transactional tables.</div>
+            <div class="exp-achievement">Developed Snowflake views, stored procedures, and SQL scripts for <strong>fraud analytics and reporting</strong>.</div>
+            <div class="exp-achievement">Performed data validation across migrated tables, resolving schema mismatches and ensuring data accuracy.</div>
+          </div>
+          <div class="exp-tags">
+            <span class="exp-tag">Snowflake</span>
+            <span class="exp-tag">SQL Server Migration</span>
+            <span class="exp-tag">AWS S3</span>
+            <span class="exp-tag">Fraud Analytics</span>
+            <span class="exp-tag">SQL</span>
+            <span class="exp-tag">Banking</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROJECTS ─── -->
+<section id="projects">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// featured_projects</span>
+      <h2 class="section-title">Built with <span class="highlight">Real Data</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- Project 1 -->
+      <div class="project-card">
+        <div class="project-glow cyan"></div>
+        <div class="project-top">
+          <div class="project-icon cyan">💳</div>
+          <span class="project-type">ML + Real-Time</span>
+        </div>
+        <div class="project-title">Credit Card Intelligence Platform</div>
+        <div class="project-desc">
+          End-to-end real-time fraud detection pipeline integrating Databricks Medallion architecture with Snowflake analytics and ML-powered predictions.
+        </div>
+        <div class="project-highlights">
+          <div class="project-highlight">Processed <strong>284K+ transactions</strong> through real-time pipeline</div>
+          <div class="project-highlight">Random Forest model: <strong>99.9% accuracy / 0.97 AUC</strong></div>
+          <div class="project-highlight">MLflow experiment tracking and model registry integration</div>
+          <div class="project-highlight">Snowflake Cortex AI for plain-English fraud explanations</div>
+          <div class="project-highlight">Automated daily intelligence reports for business users</div>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag cyan">Databricks</span>
+          <span class="stack-tag cyan">Snowflake</span>
+          <span class="stack-tag purple">MLflow</span>
+          <span class="stack-tag purple">Cortex AI</span>
+          <span class="stack-tag green">PySpark</span>
+          <span class="stack-tag green">Delta Lake</span>
+        </div>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="project-card">
+        <div class="project-glow purple"></div>
+        <div class="project-top">
+          <div class="project-icon purple">💊</div>
+          <span class="project-type">NLP + Healthcare</span>
+        </div>
+        <div class="project-title">Clinical Drug Intelligence Platform</div>
+        <div class="project-desc">
+          AI-powered healthcare analytics pipeline using Snowflake Cortex to extract clinical insights from patient drug reviews at scale.
+        </div>
+        <div class="project-highlights">
+          <div class="project-highlight">Processed <strong>215K+ patient drug reviews</strong> in Snowflake</div>
+          <div class="project-highlight">Cortex AI: SENTIMENT, SUMMARIZE, COMPLETE functions</div>
+          <div class="project-highlight">LLM validation: <strong>0.75+ Pearson correlation</strong> with human ratings</div>
+          <div class="project-highlight">6-tab Streamlit dashboard with drug rankings & AI chat</div>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag cyan">Snowflake</span>
+          <span class="stack-tag purple">Cortex AI</span>
+          <span class="stack-tag purple">Streamlit</span>
+          <span class="stack-tag green">SQL</span>
+          <span class="stack-tag orange">NLP</span>
+        </div>
+      </div>
+
+      <!-- Project 3 -->
+      <div class="project-card">
+        <div class="project-glow green"></div>
+        <div class="project-top">
+          <div class="project-icon green">🤖</div>
+          <span class="project-type">GenAI + LLM</span>
+        </div>
+        <div class="project-title">AI-Powered Transcript Summarization</div>
+        <div class="project-desc">
+          GenAI analytics application using Snowflake Cortex and Mistral-7B to automatically summarize and classify customer support transcripts.
+        </div>
+        <div class="project-highlights">
+          <div class="project-highlight">Mistral-7B LLM for structured JSON insight extraction</div>
+          <div class="project-highlight"><strong>Sub-2-second</strong> near real-time inference response time</div>
+          <div class="project-highlight">Reduced manual review efforts by <strong>~80%</strong></div>
+          <div class="project-highlight">Scalable pipeline inside Snowflake data platform</div>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag cyan">Snowflake Cortex</span>
+          <span class="stack-tag purple">Snowpark Python</span>
+          <span class="stack-tag purple">Streamlit</span>
+          <span class="stack-tag orange">Mistral-7B</span>
+        </div>
+      </div>
+
+      <!-- Project 4 -->
+      <div class="project-card">
+        <div class="project-glow orange"></div>
+        <div class="project-top">
+          <div class="project-icon orange">🏨</div>
+          <span class="project-type">Lakehouse · ELT</span>
+        </div>
+        <div class="project-title">End-to-End Snowflake Analytics Pipeline</div>
+        <div class="project-desc">
+          Full medallion architecture (Bronze/Silver/Gold) analytics pipeline tracking revenue, bookings, and guest metrics for executive reporting.
+        </div>
+        <div class="project-highlights">
+          <div class="project-highlight">Gold-layer fact tables: <strong>$577K revenue tracked</strong></div>
+          <div class="project-highlight"><strong>1,729 bookings / 5,072 guests</strong> with monthly trends</div>
+          <div class="project-highlight">334 avg bookings/month city & room-type performance views</div>
+          <div class="project-highlight">Executive-ready dashboard with drill-down analytics</div>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag cyan">Snowflake SQL</span>
+          <span class="stack-tag green">Bronze/Silver/Gold</span>
+          <span class="stack-tag orange">Star Schema</span>
+          <span class="stack-tag purple">Data Modeling</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── CERTIFICATIONS ─── -->
+<section id="certifications">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// certifications</span>
+      <h2 class="section-title">Industry <span class="highlight">Credentials</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="certs-grid">
+      <div class="cert-card reveal delay-1">
+        <div class="cert-badge cyan">❄️</div>
+        <div class="cert-info">
+          <div class="cert-name">SnowPro Core Certification (COF-C02)</div>
+          <div class="cert-issuer">Snowflake</div>
+        </div>
+      </div>
+      <div class="cert-card reveal delay-2">
+        <div class="cert-badge orange">🔥</div>
+        <div class="cert-info">
+          <div class="cert-name">Databricks Certified Data Engineer Associate</div>
+          <div class="cert-issuer">Databricks</div>
+        </div>
+      </div>
+      <div class="cert-card reveal delay-3">
+        <div class="cert-badge blue">☁️</div>
+        <div class="cert-info">
+          <div class="cert-name">AWS Certified Cloud Practitioner</div>
+          <div class="cert-issuer">Amazon Web Services</div>
+        </div>
+      </div>
+      <div class="cert-card reveal delay-4">
+        <div class="cert-badge purple">🤖</div>
+        <div class="cert-info">
+          <div class="cert-name">Gen AI with Snowflake Certificate</div>
+          <div class="cert-issuer">Snowflake</div>
+        </div>
+      </div>
+      <div class="cert-card reveal delay-5">
+        <div class="cert-badge cyan">📡</div>
+        <div class="cert-info">
+          <div class="cert-name">Verizon Cloud Platform Job Simulation</div>
+          <div class="cert-issuer">Verizon / Forage</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EDUCATION ─── -->
+<section id="education">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// education</span>
+      <h2 class="section-title">Academic <span class="highlight">Foundation</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="edu-card reveal">
+      <div class="edu-icon">🎓</div>
+      <div class="edu-body">
+        <div class="edu-degree">Master of Science in Computer and Information Sciences</div>
+        <div class="edu-school">Texas A&M University — Kingsville</div>
+        <div class="edu-location">📍 Kingsville, Texas, United States</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ─── -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">// contact</span>
+      <h2 class="section-title">Let's <span class="highlight">Connect</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="contact-inner">
+      <p class="contact-desc reveal">
+        I'm open to senior data engineering roles, lakehouse architecture projects, and AI-driven analytics opportunities. Whether you're building at scale or starting fresh — let's talk data.
+      </p>
+
+      <div class="contact-links">
+        <a href="mailto:Ramya.siddela09@gmail.com" class="contact-link reveal delay-1">
+          <div class="contact-link-icon">✉️</div>
+          <div class="contact-link-label">Email</div>
+          <div class="contact-link-value">Ramya.siddela09@gmail.com</div>
+        </a>
+        <a href="https://www.linkedin.com/in/ramya-s-siddela-38b93a38b" target="_blank" class="contact-link reveal delay-2">
+          <div class="contact-link-icon">💼</div>
+          <div class="contact-link-label">LinkedIn</div>
+          <div class="contact-link-value">ramya-s-siddela</div>
+        </a>
+        <a href="https://github.com/ramyasiddela" target="_blank" class="contact-link reveal delay-3">
+          <div class="contact-link-icon">💻</div>
+          <div class="contact-link-label">GitHub</div>
+          <div class="contact-link-value">ramyasiddela</div>
+        </a>
+        <a href="tel:+13614603562" class="contact-link reveal delay-4">
+          <div class="contact-link-icon">📞</div>
+          <div class="contact-link-label">Phone</div>
+          <div class="contact-link-value">+1 (361) 460-3562</div>
+        </a>
+      </div>
+
+      <a href="mailto:Ramya.siddela09@gmail.com" class="contact-cta reveal">
+        Send a Message →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <p>Designed & built by <span>Ramya S Siddela</span> · Dallas, TX · <span>2025</span></p>
+  <p style="margin-top:0.4rem;font-size:0.73rem;">Snowflake · Databricks · Azure · AI-driven Data Engineering</p>
+</footer>
+
+<!-- ─────────────────────────────────────────
+     JAVASCRIPT
+──────────────────────────────────────────── -->
+<script>
+/* ── Canvas Particle Background ── */
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles, gridLines;
+  const PARTICLE_COUNT = 70;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+  function initParticles() {
+    particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+      x: randomBetween(0, W),
+      y: randomBetween(0, H),
+      r: randomBetween(0.8, 2.5),
+      dx: randomBetween(-0.25, 0.25),
+      dy: randomBetween(-0.25, 0.25),
+      alpha: randomBetween(0.2, 0.7),
+      color: Math.random() > 0.5 ? '0,212,255' : '129,140,248'
+    }));
+  }
+
+  function drawGrid() {
+    ctx.strokeStyle = 'rgba(0,212,255,0.03)';
+    ctx.lineWidth = 1;
+    const step = 80;
+    for (let x = 0; x < W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+  }
+
+  function connectParticles() {
+    const maxDist = 140;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < maxDist) {
+          const alpha = (1 - dist / maxDist) * 0.15;
+          ctx.strokeStyle = `rgba(0,212,255,${alpha})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    drawGrid();
+    particles.forEach(p => {
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > W) p.dx *= -1;
+      if (p.y < 0 || p.y > H) p.dy *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+    });
+    connectParticles();
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', () => { resize(); initParticles(); });
+  resize(); initParticles(); animate();
+})();
+
+/* ── Navbar scroll ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ── Mobile Nav ── */
+const hamburger = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobileNav');
+hamburger.addEventListener('click', () => {
+  mobileNav.classList.toggle('open');
+});
+function closeMobileNav() { mobileNav.classList.remove('open'); }
+
+/* ── Typewriter ── */
+const phrases = [
+  'Building Lakehouse architectures',
+  'Snowflake · Databricks · Azure',
+  'Processing 200M+ records/day',
+  'ELT · CDC · Delta Lake',
+  'Turning data into intelligence',
+];
+let phraseIdx = 0, charIdx = 0, deleting = false;
+const typeEl = document.getElementById('typewriter-text');
+
+function typewriter() {
+  const phrase = phrases[phraseIdx];
+  if (!deleting) {
+    typeEl.textContent = phrase.slice(0, ++charIdx);
+    if (charIdx === phrase.length) { deleting = true; setTimeout(typewriter, 1800); return; }
+  } else {
+    typeEl.textContent = phrase.slice(0, --charIdx);
+    if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; }
+  }
+  setTimeout(typewriter, deleting ? 45 : 80);
+}
+typewriter();
+
+/* ── Counter Animation ── */
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const step = target / 50;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current);
+      if (current >= target) clearInterval(timer);
+    }, 30);
+  });
+}
+
+/* ── Intersection Observer ── */
+const observerOpts = { threshold: 0.12 };
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, observerOpts);
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .timeline-item, .project-card').forEach(el => {
+  revealObserver.observe(el);
+});
+
+/* ── Counter trigger on hero visible ── */
+const heroObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { animateCounters(); heroObserver.unobserve(e.target); }
+  });
+}, { threshold: 0.3 });
+heroObserver.observe(document.getElementById('hero'));
+
+/* ── Smooth active nav highlight ── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current
+      ? 'var(--accent-cyan)'
+      : '';
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
